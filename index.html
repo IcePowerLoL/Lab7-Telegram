@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Звёздный рейс</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="scripts.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Звёздный рейс</h1>
+    <p>Собирай медали, уклоняйся от кораблей и повышай уровень.</p>
+
+    <div class="panel">
+      <span>Уровень <b id="level">1</b></span>
+      <span>Медали <b id="score">0</b></span>
+      <button id="start" type="button">Начать игру</button>
+    </div>
+
+    <canvas id="space" width="400" height="520" aria-label="Космическое игровое поле"></canvas>
+
+    <div class="game-controls">
+      <div class="arrows">
+        <button data-key="ArrowUp" class="up" type="button" aria-label="Вверх">↑</button>
+        <button data-key="ArrowLeft" class="left" type="button" aria-label="Влево">←</button>
+        <button data-key="ArrowDown" class="down" type="button" aria-label="Вниз">↓</button>
+        <button data-key="ArrowRight" class="right" type="button" aria-label="Вправо">→</button>
+      </div>
+      <button data-key="Space" class="fire" type="button">Огонь</button>
+    </div>
+    <p class="hint">На ПК: WASD / стрелки, пробел — огонь, Esc — пауза.</p>
+  </main>
+</body>
+</html>
