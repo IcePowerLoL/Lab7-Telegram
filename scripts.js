@@ -13,6 +13,8 @@ const height = canvas.height;
 const start = document.getElementById('start');
 const levelText = document.getElementById('level');
 const scoreText = document.getElementById('score');
+const livesText = document.getElementById('lives');
+const killsText = document.getElementById('kills');
 
 const player = {x: width / 2, y: height - 60, radius: 15};
 const keys = new Set();
@@ -20,6 +22,9 @@ let enemies = [];
 let bullets = [];
 let medal;
 let level = 1;
+let lives = 1;
+let kills = 0;
+let hitDelay = 0;
 let state = 'ready';
 let previousTime = 0;
 let shotDelay = 0;
@@ -53,10 +58,15 @@ function createMedal() {
 function showScore() {
   levelText.textContent = level;
   scoreText.textContent = level - 1;
+  livesText.textContent = lives;
+  killsText.textContent = kills;
 }
 
 function newGame() {
   level = 1;
+  lives = 1;
+  kills = 0;
+  hitDelay = 0;
   showScore();
   player.x = width / 2;
   player.y = height - 60;
@@ -173,6 +183,7 @@ function movePlayer(dt) {
 }
 
 function moveEnemies(dt) {
+  hitDelay = Math.max(0, hitDelay - dt);
   for (let i = 0; i < enemies.length; i++) {
     const enemy = enemies[i];
 
@@ -188,15 +199,29 @@ function moveEnemies(dt) {
     if (enemy.x < 22) enemy.dx = Math.abs(enemy.dx);
     if (enemy.x > width - 22) enemy.dx = -Math.abs(enemy.dx);
 
-    if (collision(player, enemy)) {
-      state = 'over';
-      start.textContent = 'Играть снова';
-      keys.clear();
-      return;
+    if (collision(player, enemy) && hitDelay === 0) {
+      lives--;
+      showScore();
+
+      if (lives === 0) {
+        state = 'over';
+        start.textContent = 'Играть снова';
+        keys.clear();
+        return;
+      }
+
+      // Одна секунда защиты после столкновения.
+      enemies[i] = createEnemy();
+      hitDelay = 1;
+      continue;
     }
 
     const hit = bullets.findIndex(bullet => collision(bullet, enemy));
-    if (hit !== -1) bullets.splice(hit, 1);
+    if (hit !== -1) {
+      bullets.splice(hit, 1);
+      kills++;
+      showScore();
+    }
 
     if (hit !== -1 || enemy.y > height + 24) {
       enemies[i] = createEnemy();
@@ -212,6 +237,9 @@ function moveMedal(dt) {
 
   if (collision(player, medal)) {
     level++;
+    if (level % 5 === 0) {
+      lives++;
+    }
     showScore();
     enemies.push(createEnemy());
     medal = createMedal();
