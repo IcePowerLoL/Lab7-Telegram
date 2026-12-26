@@ -237,7 +237,7 @@ function moveMedal(dt) {
 
   if (collision(player, medal)) {
     level++;
-    if (level % 5 === 0) {
+    if ((level - 1) % 5 === 0) {
       lives++;
     }
     showScore();
