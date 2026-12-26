@@ -201,6 +201,7 @@ function moveEnemies(dt) {
 
     if (collision(player, enemy) && hitDelay === 0) {
       lives--;
+      hitDelay = 1;
       showScore();
 
       if (lives === 0) {
@@ -212,7 +213,6 @@ function moveEnemies(dt) {
 
       // Одна секунда защиты после столкновения.
       enemies[i] = createEnemy();
-      hitDelay = 1;
       continue;
     }
 
@@ -321,9 +321,17 @@ const alien = [
 
 function drawShip(obj, enemy) {
   const pattern = enemy ? alien : ship;
-  const colors = enemy
+  let colors = enemy
     ? ['', '#ffb9ab', '#ff475f', '#952547']
     : ['', '#efffff', '#41e6ed', '#277ac1', '#fff19a', '#ff9651'];
+
+  // Первые 0.4 секунды после потери жизни подсвечиваем корабль красным.
+  ctx.save();
+  if (!enemy && hitDelay > 0.6) {
+    colors = ['', '#ffd1d6', '#ff667b', '#c73550', '#fff19a', '#ff9651'];
+    ctx.shadowColor = '#ff405e';
+    ctx.shadowBlur = 12 * (hitDelay - 0.6) / 0.4;
+  }
 
   for (let row = 0; row < pattern.length; row++) {
     for (let col = 0; col < pattern[row].length; col++) {
@@ -336,6 +344,7 @@ function drawShip(obj, enemy) {
       ctx.fillRect(x, y, 4, 4);
     }
   }
+  ctx.restore();
 }
 
 function drawMedal() {
